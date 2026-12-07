@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}CondoEntrega{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static',filename='estilo.css') }}">
+<script defer src="{{ url_for('static',filename='app.js') }}"></script></head>
+<body>
+<a class="pular" href="#conteudo">Ir para o conteúdo</a>
+<header><div class="marca">CondoEntrega <small>Controle de encomendas</small></div>
+{% if g.usuario %}<nav aria-label="Menu principal">
+<a href="{{ url_for('cadastro') }}">Nova encomenda</a>
+<a href="{{ url_for('lista') }}">Consultar encomendas</a>
+<form method="post" action="{{ url_for('sair') }}"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button class="secundario">Sair</button></form>
+</nav>{% endif %}</header>
+<main id="conteudo">
+{% for tipo,msg in get_flashed_messages(with_categories=true) %}
+<p class="aviso {{ tipo }}" role="{{ 'alert' if tipo=='erro' else 'status' }}">{{ 'Erro: ' if tipo=='erro' else 'Confirmação: ' }}{{ msg }}</p>
+{% endfor %}
+{% block conteudo %}{% endblock %}
+</main><footer>CondoEntrega · MVP acadêmico · Ambiente de demonstração</footer>
+</body></html>
