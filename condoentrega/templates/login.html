@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block titulo %}Acesso | CondoEntrega{% endblock %}
+{% block conteudo %}
+<section class="painel acesso">
+<h1>Acesso ao sistema</h1><p>Entre com sua conta para registrar e consultar encomendas.</p>
+<form method="post">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label for="usuario">Usuário</label><input id="usuario" name="usuario" required maxlength="80" autocomplete="username">
+<label for="senha">Senha</label><input id="senha" name="senha" type="password" required maxlength="256" autocomplete="current-password">
+<button>Entrar</button>
+</form>
+</section>
+{% endblock %}
