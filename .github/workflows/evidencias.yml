@@ -1,0 +1,27 @@
+name: Evidências de funcionamento
+on:
+  push:
+    branches: ["feat/**"]
+    paths:
+      - ".github/workflows/evidencias.yml"
+      - "scripts/capturar_evidencias.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt playwright
+      - name: Capturar o MVP executado em navegador
+        run: python -m scripts.capturar_evidencias
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CondoEntrega-evidencias
+          path: evidencias/
+          if-no-files-found: error
+          retention-days: 30

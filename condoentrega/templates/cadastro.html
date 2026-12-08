@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block titulo %}Cadastro | CondoEntrega{% endblock %}
+{% block conteudo %}
+<section class="painel"><h1>Cadastro de encomendas</h1><p>Informe os dados da encomenda recebida. Campos com * são obrigatórios.</p>
+<form method="post">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+<label for="apartamento">Apartamento *</label>
+<select id="apartamento" name="apartamento" required><option value="">Selecione</option>
+{% for apt in apartamentos %}<option {% if request.form.get('apartamento')==apt.numero %}selected{% endif %}>{{ apt.numero }}</option>{% endfor %}
+</select>
+<label for="destinatario">Destinatário *</label><input id="destinatario" name="destinatario" required maxlength="120" value="{{ request.form.get('destinatario','') }}">
+<label for="rastreio">Código de rastreamento (opcional)</label><input id="rastreio" name="rastreio" maxlength="80" value="{{ request.form.get('rastreio','') }}">
+<p>Data de recebimento e funcionário serão registrados automaticamente.</p>
+<div class="acoes"><button>Salvar encomenda</button><a class="botao secundario" href="{{ url_for('lista') }}">Cancelar</a></div>
+</form></section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block titulo %}Encomendas | CondoEntrega{% endblock %}
+{% block conteudo %}
+<section class="painel"><h1>Consulta e retirada de encomendas</h1>
+<p>Encontre encomendas pendentes ou consulte o histórico de retiradas.</p>
+<a class="botao" href="{{ url_for('cadastro') }}">+ Nova encomenda</a>
+<form method="get" class="filtros">
+<div><label for="apartamento">Pesquisar por apartamento</label><input id="apartamento" name="apartamento" value="{{ apartamento }}" maxlength="20"></div>
+<div><label for="status">Situação</label><select id="status" name="status">
+{% for valor in ('','Pendente','Retirada') %}<option value="{{ valor }}" {% if valor==status %}selected{% endif %}>{{ valor or 'Todas' }}</option>{% endfor %}
+</select></div><button>Pesquisar</button>
+</form>
+<section aria-labelledby="titulo-resumo">
+<h2 id="titulo-resumo">Resumo das encomendas{% if apartamento %} — Apto. {{ apartamento }}{% endif %}</h2>
+<p>Totais do apartamento pesquisado ou de todos os apartamentos, independentemente do filtro de situação.</p>
+<div class="resumo">
+<div class="indicador"><span>Total</span><strong id="total-encomendas">{{ resumo.total }}</strong></div>
+<div class="indicador pendente"><span>◷ Pendentes</span><strong id="total-pendentes">{{ resumo.pendentes }}</strong></div>
+<div class="indicador retirada"><span>✓ Retiradas</span><strong id="total-retiradas">{{ resumo.retiradas }}</strong></div>
+</div>
+</section>
+<p role="status">{{ itens|length }} registro(s) exibido(s). Até 200 registros recentes.</p>
+<div class="registros">
+{% for item in itens %}
+<article class="registro">
+<h2>Encomenda #{{ item.id }} · Apto. {{ item.numero }}</h2>
+<p>Destinatário: {{ item.destinatario }}</p><p>Rastreio: {{ item.rastreio or 'Não informado' }}</p>
+<p>Recebida em: {{ item.recebido_em }} (UTC) · {{ item.funcionario }}</p>
+<p class="situacao {{ 'pendente' if item.status=='Pendente' else 'retirada' }}">{{ '◷ Pendente' if item.status=='Pendente' else '✓ Retirada' }}</p>
+{% if item.status=='Pendente' %}
+<form method="post" action="{{ url_for('retirada',id_encomenda=item.id) }}" data-confirmar><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Confirmar retirada #{{ item.id }}</button></form>
+{% else %}<p>Retirada em: {{ item.retirado_em }} (UTC)</p>{% endif %}
+</article>
+{% else %}<p>Nenhuma encomenda encontrada.</p>{% endfor %}
+</div></section>
+{% endblock %}
