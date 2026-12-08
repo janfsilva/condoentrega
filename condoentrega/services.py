@@ -34,3 +34,16 @@ def retirar(caminho, id_encomenda, usuario):
             WHERE id=? AND status='Pendente'
         """, (usuario,id_encomenda))
         return cursor.rowcount == 1
+
+
+def resumir(caminho, apartamento=""):
+    """Contabiliza todos os registros do apartamento, sem o limite da listagem."""
+    with conectar(caminho) as conn:
+        linha = conn.execute("""
+            SELECT COUNT(*) AS total,
+                   COUNT(CASE WHEN e.status='Pendente' THEN 1 END) AS pendentes,
+                   COUNT(CASE WHEN e.status='Retirada' THEN 1 END) AS retiradas
+            FROM encomenda e JOIN apartamento a ON a.id=e.apartamento_id
+            WHERE (?='' OR a.numero=?)
+        """, (apartamento, apartamento)).fetchone()
+        return dict(linha)
