@@ -9,7 +9,7 @@ from flask import Flask, abort, flash, g, redirect, render_template, request, se
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .db import conectar, inicializar
-from .services import cadastrar, consultar, retirar
+from .services import cadastrar, consultar, retirar, resumir
 
 def create_app(config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -134,7 +134,8 @@ def create_app(config=None):
             itens=consultar(app.config["DATABASE"],apartamento,status)
         except ValueError:
             abort(400)
-        return render_template("lista.html", itens=itens, apartamento=apartamento,status=status)
+        resumo = resumir(app.config["DATABASE"], apartamento)
+        return render_template("lista.html", itens=itens, apartamento=apartamento,status=status, resumo=resumo)
 
     @app.post("/retirada/<int:id_encomenda>")
     @autenticado
