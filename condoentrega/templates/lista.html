@@ -10,6 +10,15 @@
 {% for valor in ('','Pendente','Retirada') %}<option value="{{ valor }}" {% if valor==status %}selected{% endif %}>{{ valor or 'Todas' }}</option>{% endfor %}
 </select></div><button>Pesquisar</button>
 </form>
+<section aria-labelledby="titulo-resumo">
+<h2 id="titulo-resumo">Resumo das encomendas{% if apartamento %} — Apto. {{ apartamento }}{% endif %}</h2>
+<p>Totais do apartamento pesquisado ou de todos os apartamentos, independentemente do filtro de situação.</p>
+<div class="resumo">
+<div class="indicador"><span>Total</span><strong id="total-encomendas">{{ resumo.total }}</strong></div>
+<div class="indicador pendente"><span>◷ Pendentes</span><strong id="total-pendentes">{{ resumo.pendentes }}</strong></div>
+<div class="indicador retirada"><span>✓ Retiradas</span><strong id="total-retiradas">{{ resumo.retiradas }}</strong></div>
+</div>
+</section>
 <p role="status">{{ itens|length }} registro(s) exibido(s). Até 200 registros recentes.</p>
 <div class="registros">
 {% for item in itens %}
