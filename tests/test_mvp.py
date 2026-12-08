@@ -2,7 +2,7 @@ import pytest
 from werkzeug.security import generate_password_hash
 from condoentrega import create_app
 from condoentrega.db import conectar
-from condoentrega.services import cadastrar, consultar, retirar
+from condoentrega.services import cadastrar, consultar, retirar, resumir
 
 @pytest.fixture
 def app(tmp_path):
@@ -57,3 +57,22 @@ def test_senha_invalida_csrf_e_escape(app):
     assert "&lt;script&gt;" in resposta.text
     with conectar(app.config["DATABASE"]) as conn:
         assert conn.execute("SELECT senha_hash FROM usuario").fetchone()[0].startswith("scrypt:")
+
+
+def test_resumo_atualizado_e_filtros(app):
+    db = app.config["DATABASE"]
+    assert resumir(db) == {"total": 0, "pendentes": 0, "retiradas": 0}
+    with conectar(db) as conn:
+        conn.execute("INSERT INTO apartamento(numero) VALUES('102')")
+    primeiro = cadastrar(db, "101", "Pessoa fictícia", "", 1)
+    cadastrar(db, "102", "Outro teste", "", 1)
+    assert retirar(db, primeiro, 1)
+    assert resumir(db) == {"total": 2, "pendentes": 1, "retiradas": 1}
+    assert resumir(db, "101") == {"total": 1, "pendentes": 0, "retiradas": 1}
+    client = app.test_client()
+    login(client)
+    resposta = client.get("/encomendas?apartamento=101&status=Pendente")
+    assert resposta.status_code == 200
+    assert 'id="total-pendentes">0</strong>' in resposta.text
+    assert 'id="total-retiradas">1</strong>' in resposta.text
+    assert "Nenhuma encomenda encontrada." in resposta.text
